@@ -1,6 +1,6 @@
 # Pokédex CLI — Projeto de Banco de Dados
 
-Aplicação interativa via terminal (CLI) desenvolvida em Python e SQLite como projeto prático da disciplina de **Engenharia de Dados**. O sistema simula uma Pokédex da 1ª Geração (Kanto) focada na modelagem relacional, integridade de dados e consultas SQL.
+Aplicação interativa via terminal (CLI) desenvolvida em Python e SQLite como projeto prático da disciplina de Engenharia de Dados. O sistema simula uma Pokédex da 1ª Geração (Kanto) focada na modelagem relacional, integridade de dados e consultas SQL.
 
 ## Tecnologias Utilizadas
 
@@ -29,6 +29,20 @@ O banco foi estruturado seguindo o modelo relacional, aplicando chaves primária
 ## Como Executar
 
 1. Clone este repositório:
-   ```bash
-   git clone [https://github.com/seu-usuario/nome-do-repositorio.git](https://github.com/seu-usuario/nome-do-repositorio.git)
-   cd nome-do-repositorio
+
+```
+git clone https://github.com/seu-usuario/nome-do-repositorio.git
+cd nome-do-repositorio
+```
+
+2. Crie o banco de dados:
+
+```
+python criar_banco.py
+```
+
+3. Execute a aplicação:
+
+```
+python main.py
+```
