@@ -8,6 +8,23 @@ Aplicação interativa via terminal (CLI) desenvolvida em Python e SQLite como p
 * **Banco de Dados:** SQLite (`sqlite3`)
 * **Versionamento:** Git e GitHub
 
+## Estrutura do Projeto
+
+```
+pokedex/
+├── sql/
+│   ├── schema.sql        (criação das tabelas)
+│   └── seed_pokemons.sql (inserção dos dados)
+├── src/
+│   ├── criar_banco.py    (cria o banco a partir dos arquivos SQL)
+│   └── consultas.py      (funções com as consultas de cada opção do menu)
+├── main.py               (menu da aplicação)
+├── .gitignore
+└── README.md
+```
+
+O arquivo `pokedex.db` é gerado ao rodar o `criar_banco.py` e não é versionado.
+
 ## Estrutura do Banco de Dados
 
 O banco foi estruturado seguindo o modelo relacional, aplicando chaves primárias, chaves estrangeiras e restrições de integridade (`CHECK` e `NOT NULL`):
@@ -38,7 +55,7 @@ cd nome-do-repositorio
 2. Crie o banco de dados:
 
 ```
-python criar_banco.py
+python src/criar_banco.py
 ```
 
 3. Execute a aplicação:
