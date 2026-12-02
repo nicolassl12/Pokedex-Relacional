@@ -50,6 +50,114 @@ def escolher_treinador(conn):
     return treinadores[escolha - 1]
 
 
+def opcao_buscar_por_nome(conn):
+    termo = input("Digite o nome (ou parte dele): ").strip()
+    if not termo:
+        print("Digite um nome válido.")
+        return
+    resultados = consultas.buscar_por_nome(conn, termo)
+    if not resultados:
+        print("Nenhum pokémon encontrado.")
+        return
+    for pid, nome in resultados:
+        print(f"#{pid:<4} {nome}")
+    print(f"{len(resultados)} pokémons encontrados.")
+
+
+def opcao_filtrar_por_tipo(conn):
+    print("Escolha o tipo:")
+    tipo = escolher_tipo(conn)
+    if not tipo:
+        return
+    tipo_id, tipo_nome = tipo
+    resultados = consultas.filtrar_por_tipo(conn, tipo_id)
+    if not resultados:
+        print("Nenhum pokémon encontrado.")
+        return
+    print(f"\nPOKÉMONS DO TIPO {tipo_nome.upper()}")
+    for pid, nome in resultados:
+        print(f"#{pid:<4} {nome}")
+    print(f"{len(resultados)} pokémons encontrados.")
+
+
+def opcao_filtrar_por_raridade(conn):
+    print("Escolha a raridade:")
+    for num, (rotulo, _, _) in consultas.RARIDADES.items():
+        print(f"{num}. {rotulo}")
+    escolha = ler_inteiro("Escolha: ")
+    if escolha not in consultas.RARIDADES:
+        print("Opção de raridade inválida.")
+        return
+    _, valor, titulo = consultas.RARIDADES[escolha]
+    resultados = consultas.filtrar_por_raridade(conn, valor)
+    if not resultados:
+        print("Nenhum pokémon encontrado.")
+        return
+    print(f"\n{titulo}")
+    for pid, nome in resultados:
+        print(f"#{pid:<4} {nome}")
+    print(f"{len(resultados)} pokémons encontrados.")
+
+
+def opcao_top_10_status(conn):
+    status = escolher_status()
+    if not status:
+        return
+    rotulo, coluna = status
+    resultados = consultas.top_10_por_status(conn, coluna)
+    print(f"\nTOP 10 - MAIOR {rotulo.upper()}")
+    for idx, (nome, valor) in enumerate(resultados, start=1):
+        print(f"{idx:>2}. {nome:<12} {valor}")
+
+
+def opcao_quantidade_por_tipo(conn):
+    resultados = consultas.quantidade_por_tipo(conn)
+    print("\nQUANTIDADE POR TIPO")
+    for nome, qtd in resultados:
+        print(f"{nome:<12} {qtd}")
+
+
+def opcao_tipos_com_mais_de(conn):
+    minimo = ler_inteiro("Mostrar tipos com mais de quantos pokémons? ")
+    if minimo is None or minimo < 0:
+        print("Digite um número inteiro válido.")
+        return
+    resultados = consultas.tipos_com_mais_de(conn, minimo)
+    if not resultados:
+        print("Nenhum tipo encontrado.")
+        return
+    for nome, qtd in resultados:
+        print(f"{nome:<12} {qtd}")
+
+
+def opcao_pokemons_um_tipo(conn):
+    resultados = consultas.pokemons_um_tipo(conn)
+    if not resultados:
+        print("Nenhum pokémon encontrado.")
+        return
+    print("\nPOKÉMONS COM UM TIPO SÓ")
+    for pid, nome in resultados:
+        print(f"#{pid:<4} {nome}")
+    print(f"{len(resultados)} pokémons encontrados.")
+
+
+def opcao_pokemons_dois_tipos(conn):
+    print("Escolha os tipos:")
+    tipo1 = escolher_tipo(conn, "Primeiro tipo: ")
+    if not tipo1:
+        return
+    tipo2 = escolher_tipo(conn, "Segundo tipo: ")
+    if not tipo2:
+        return
+    resultados = consultas.pokemons_dois_tipos(conn, tipo1[0], tipo2[0])
+    if not resultados:
+        print("Nenhum pokémon encontrado.")
+        return
+    print(f"\n{tipo1[1].upper()} + {tipo2[1].upper()}")
+    for pid, nome, tipo_nome in resultados:
+        print(f"#{pid:<4} {nome:<12} {tipo_nome}")
+
+
 def exibir_menu():
     print(
         """
@@ -76,6 +184,16 @@ def exibir_menu():
 
 def main():
     conn = consultas.conectar()
+    acoes = {
+        "1": opcao_buscar_por_nome,
+        "2": opcao_filtrar_por_tipo,
+        "3": opcao_filtrar_por_raridade,
+        "4": opcao_top_10_status,
+        "5": opcao_quantidade_por_tipo,
+        "6": opcao_tipos_com_mais_de,
+        "7": opcao_pokemons_um_tipo,
+        "8": opcao_pokemons_dois_tipos,
+    }
     try:
         while True:
             exibir_menu()
@@ -83,7 +201,11 @@ def main():
             if escolha == "0":
                 print("Até mais, treinador!")
                 break
-            print("Opção inválida. Tente novamente.")
+            acao = acoes.get(escolha)
+            if acao:
+                acao(conn)
+            else:
+                print("Opção inválida. Tente novamente.")
     finally:
         conn.close()
 
