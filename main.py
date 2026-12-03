@@ -158,6 +158,101 @@ def opcao_pokemons_dois_tipos(conn):
         print(f"#{pid:<4} {nome:<12} {tipo_nome}")
 
 
+def opcao_editar_status(conn):
+    nome_busca = input("Nome do pokémon: ").strip()
+    if not nome_busca:
+        print("Digite um nome válido.")
+        return
+    pokemon = consultas.buscar_pokemon_exato(conn, nome_busca)
+    if not pokemon:
+        print("Pokémon não encontrado.")
+        return
+    pid, nome, hp, ataque, defesa, velocidade = pokemon
+    print(f"\nStatus atuais: HP {hp} | ATK {ataque} | DEF {defesa} | VEL {velocidade}")
+    status = escolher_status("Qual status editar?")
+    if not status:
+        return
+    rotulo, coluna = status
+    valores_atuais = {"hp": hp, "ataque": ataque, "defesa": defesa, "velocidade": velocidade}
+    novo_valor = ler_inteiro("Novo valor: ")
+    if novo_valor is None:
+        print("Digite um número inteiro válido.")
+        return
+    try:
+        consultas.atualizar_status(conn, pid, coluna, novo_valor)
+        print(f"{rotulo} de {nome} alterado de {valores_atuais[coluna]} para {novo_valor}!")
+    except sqlite3.IntegrityError:
+        print("Valor inválido: o status precisa ser maior que zero.")
+
+
+def opcao_criar_treinador(conn):
+    nome = input("Nome do treinador: ").strip()
+    if not nome:
+        print("Digite um nome válido.")
+        return
+    try:
+        consultas.criar_treinador(conn, nome)
+        print("Treinador criado com sucesso!")
+    except sqlite3.IntegrityError:
+        print("Já existe um treinador com esse nome.")
+
+
+def opcao_capturar_pokemon(conn):
+    treinador = escolher_treinador(conn)
+    if not treinador:
+        return
+    treinador_id, treinador_nome = treinador
+    nome_busca = input("Nome do pokémon: ").strip()
+    if not nome_busca:
+        print("Digite um nome válido.")
+        return
+    pokemon = consultas.buscar_pokemon_exato(conn, nome_busca)
+    if not pokemon:
+        print("Pokémon não encontrado.")
+        return
+    pokemon_id, pokemon_nome = pokemon[0], pokemon[1]
+    apelido = input("Apelido (Enter para deixar sem): ").strip() or None
+    consultas.capturar_pokemon(conn, treinador_id, pokemon_id, apelido)
+    print(f"{treinador_nome} capturou {pokemon_nome}!")
+
+
+def opcao_ver_time(conn):
+    treinador = escolher_treinador(conn)
+    if not treinador:
+        return
+    treinador_id, treinador_nome = treinador
+    time = consultas.ver_time_treinador(conn, treinador_id)
+    if not time:
+        print(f"{treinador_nome} ainda não capturou nenhum pokémon.")
+        return
+    print(f"\nTime de {treinador_nome}:")
+    for pid, nome, apelido, data_captura in time:
+        texto_apelido = f" ({apelido})" if apelido else ""
+        print(f"#{pid} {nome}{texto_apelido} - capturado em {data_captura}")
+
+
+def opcao_soltar_pokemon(conn):
+    treinador = escolher_treinador(conn)
+    if not treinador:
+        return
+    treinador_id, treinador_nome = treinador
+    capturas = consultas.listar_capturas_treinador(conn, treinador_id)
+    if not capturas:
+        print(f"{treinador_nome} não tem pokémons no time.")
+        return
+    print(f"\nTime de {treinador_nome}:")
+    for idx, (_, nome, apelido) in enumerate(capturas, start=1):
+        texto_apelido = f" ({apelido})" if apelido else ""
+        print(f"{idx}. {nome}{texto_apelido}")
+    escolha = ler_inteiro("Qual soltar? ")
+    if escolha is None or escolha < 1 or escolha > len(capturas):
+        print("Escolha inválida.")
+        return
+    captura_id, pokemon_nome, _ = capturas[escolha - 1]
+    consultas.soltar_pokemon(conn, captura_id)
+    print(f"{treinador_nome} soltou {pokemon_nome}!")
+
+
 def exibir_menu():
     print(
         """
@@ -193,6 +288,11 @@ def main():
         "6": opcao_tipos_com_mais_de,
         "7": opcao_pokemons_um_tipo,
         "8": opcao_pokemons_dois_tipos,
+        "9": opcao_editar_status,
+        "10": opcao_criar_treinador,
+        "11": opcao_capturar_pokemon,
+        "12": opcao_ver_time,
+        "13": opcao_soltar_pokemon,
     }
     try:
         while True:
